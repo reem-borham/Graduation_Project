@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { BatteryCharging, Home, Sun, UtilityPole } from 'lucide-react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
-type Zone = 'solar' | 'battery' | 'grid' | 'houses';
+export type Zone = 'solar' | 'battery' | 'grid' | 'houses';
 
 const ZONES = [
   { id: 'solar', label: 'Solar', icon: Sun, text: 'Rooftops turn daylight into power.' },
@@ -35,7 +35,19 @@ const D = 8.6;
 const BATTERY_FLOW = [line([8.9, 4.3], [0.2, 4.3]), line([8.5, 4.3], [8.5, 2.2], [0.2, 2.2])];
 const GRID_FLOW = [line([3.2, 7.4], [4.3, 7.4], [4.3, 6.4], [10.5, 6.4]), line([4.3, 6.4], [4.3, 0.2])];
 
-function Tower({ col, row, h, solar }: { col: number; row: number; h: number; solar: boolean }) {
+function Tower({
+  col,
+  row,
+  h,
+  solar,
+  uid,
+}: {
+  col: number;
+  row: number;
+  h: number;
+  solar: boolean;
+  uid: string;
+}) {
   const x = at(col);
   const y = at(row);
   const X = x + 1.5;
@@ -44,7 +56,7 @@ function Tower({ col, row, h, solar }: { col: number; row: number; h: number; so
 
   return (
     <g>
-      <polygon points={pts([x, Y], [X, Y], [X, Y, h], [x, Y, h])} fill="url(#wall)" />
+      <polygon points={pts([x, Y], [X, Y], [X, Y, h], [x, Y, h])} fill={`url(#${uid}-wall)`} />
       <polygon points={pts([X, y], [X, Y], [X, Y, h], [X, y, h])} fill="#061433" />
       <polygon points={pts([x, y, h], [X, y, h], [X, Y, h], [x, Y, h])} fill="#1C618B" stroke="#53F2B8" strokeWidth="0.8" />
       {floors.map((z, f) =>
@@ -65,7 +77,7 @@ function Tower({ col, row, h, solar }: { col: number; row: number; h: number; so
       )}
       {solar && (
         <g stroke="#0B2558">
-          <polygon points={pts([x + 0.2, y + 0.2, h], [X - 0.2, y + 0.2, h], [X - 0.2, Y - 0.2, h], [x + 0.2, Y - 0.2, h])} fill="url(#panel)" />
+          <polygon points={pts([x + 0.2, y + 0.2, h], [X - 0.2, y + 0.2, h], [X - 0.2, Y - 0.2, h], [x + 0.2, Y - 0.2, h])} fill={`url(#${uid}-panel)`} />
           <path d={line([x + 0.75, y + 0.2], [x + 0.75, Y - 0.2])} transform={`translate(0 ${-h * 26})`} />
           <path d={line([x + 0.2, y + 0.75], [X - 0.2, y + 0.75])} transform={`translate(0 ${-h * 26})`} />
         </g>
@@ -77,15 +89,28 @@ function Tower({ col, row, h, solar }: { col: number; row: number; h: number; so
 /**
  * Explorable twin of the neighborhood. Hover, focus or tap a source to highlight it.
  */
-export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { svgClassName?: string }) {
+export function NeighborhoodIllustration({
+  svgClassName = 'max-h-[44vh]',
+  wrapperClassName = 'max-w-[640px]',
+  showControls = true,
+  forcedZone = null,
+  dimOpacity = 0.2,
+}: {
+  svgClassName?: string;
+  wrapperClassName?: string;
+  showControls?: boolean;
+  forcedZone?: Zone | null;
+  dimOpacity?: number;
+}) {
+  const uid = useId();
   const reduceMotion = useReducedMotion();
   const [selected, setSelected] = useState<Zone | null>(null);
   const [preview, setPreview] = useState<Zone | null>(null);
-  const active = preview ?? selected;
+  const active = forcedZone ?? preview ?? selected;
 
   const dim = (...zones: Zone[]) => ({
-    opacity: !active || zones.includes(active) ? 1 : 0.2,
-    transition: 'opacity 250ms ease',
+    opacity: !active || zones.includes(active) ? 1 : dimOpacity,
+    transition: 'opacity 320ms ease',
   });
 
   const activeText =
@@ -115,7 +140,7 @@ export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { sv
       depth: at(col) + at(row),
       node: (
         <g key={`b${col}-${row}`} style={dim('houses', ...(solar ? (['solar'] as Zone[]) : []))}>
-          <Tower col={col} row={row} h={h} solar={solar} />
+          <Tower col={col} row={row} h={h} solar={solar} uid={uid} />
         </g>
       ),
     })),
@@ -124,12 +149,12 @@ export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { sv
       depth: at(2) + at(1),
       node: (
         <g key="core" transform={`translate(${coreX} ${coreY})`}>
-          <path d="M-20 0 L-6 -168 L6 -168 L20 0 L0 12 Z" fill="url(#core)" stroke="#D0FEFF" />
+          <path d="M-20 0 L-6 -168 L6 -168 L20 0 L0 12 Z" fill={`url(#${uid}-core)`} stroke="#D0FEFF" />
           <path d="M0 12 L0 -168" stroke="#D0FEFF" strokeOpacity="0.7" />
           {[-52, -100, -146].map((y, i) => (
             <ellipse key={y} cy={y} rx={30 - i * 6} ry={11 - i * 2} stroke="#53F2B8" strokeWidth="1.5" className="animate-pulse-node" />
           ))}
-          <circle cy="-176" r="22" fill="url(#halo)" />
+          <circle cy="-176" r="22" fill={`url(#${uid}-halo)`} />
           <circle cy="-176" r="5" fill="#D0FEFF" />
           {!reduceMotion &&
             [0, 1.5].map((delay) => (
@@ -183,7 +208,7 @@ export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { sv
   ].sort((a, b) => a.depth - b.depth);
 
   return (
-    <div className="relative mx-auto w-full max-w-[640px] select-none">
+    <div className={`relative mx-auto w-full select-none ${wrapperClassName}`}>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-tr from-[#1C618B]/45 via-[#3FBFC0]/24 to-[#FFE14D]/20 blur-3xl"
@@ -197,34 +222,34 @@ export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { sv
         aria-label="Digital twin of a city powered by solar, battery and grid"
       >
         <defs>
-          <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={`${uid}-ground`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#0E3469" stopOpacity="0.95" />
             <stop offset="1" stopColor="#061638" stopOpacity="0.98" />
           </linearGradient>
-          <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={`${uid}-roof`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#2D90A7" />
             <stop offset="1" stopColor="#123E6E" />
           </linearGradient>
-          <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={`${uid}-panel`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#D0FEFF" />
             <stop offset="55%" stopColor="#53F2B8" />
             <stop offset="100%" stopColor="#3FBFC0" />
           </linearGradient>
-          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={`${uid}-wall`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#1C618B" />
             <stop offset="100%" stopColor="#0B2558" />
           </linearGradient>
-          <linearGradient id="core" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={`${uid}-core`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#D0FEFF" />
             <stop offset="50%" stopColor="#53F2B8" />
             <stop offset="100%" stopColor="#1C618B" stopOpacity="0.9" />
           </linearGradient>
-          <radialGradient id="halo">
+          <radialGradient id={`${uid}-halo`}>
             <stop offset="0" stopColor="#D0FEFF" />
             <stop offset="0.45" stopColor="#53F2B8" stopOpacity="0.65" />
             <stop offset="1" stopColor="#3FBFC0" stopOpacity="0" />
           </radialGradient>
-          <radialGradient id="sun">
+          <radialGradient id={`${uid}-sun`}>
             <stop offset="0" stopColor="#FFF7C2" stopOpacity="0.98" />
             <stop offset="0.45" stopColor="#FFE14D" stopOpacity="0.6" />
             <stop offset="1" stopColor="#FFE14D" stopOpacity="0" />
@@ -234,7 +259,7 @@ export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { sv
         {/* Platform slab, grid and streets */}
         <polygon points={pts([0, D], [W, D], [W, D, -0.55], [0, D, -0.55])} fill="#081C44" />
         <polygon points={pts([W, 0], [W, D], [W, D, -0.55], [W, 0, -0.55])} fill="#040D24" />
-        <polygon points={pts([0, 0], [W, 0], [W, D], [0, D])} fill="url(#ground)" stroke="#53F2B8" strokeWidth="1.5" />
+        <polygon points={pts([0, 0], [W, 0], [W, D], [0, D])} fill={`url(#${uid}-ground)`} stroke="#53F2B8" strokeWidth="1.5" />
         <g stroke="#030A1C" strokeWidth="7" strokeOpacity="0.9">
           {STREETS_X.map((x) => <path key={x} d={line([x, 0], [x, D])} />)}
           {STREETS_Y.map((y) => <path key={y} d={line([0, y], [W, y])} />)}
@@ -245,39 +270,43 @@ export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { sv
 
         {/* Sun / Neon Gold Solar Source */}
         <g style={dim('solar')}>
-          <circle cx="-170" cy="-52" r="48" fill="url(#sun)" />
+          <circle cx="-170" cy="-52" r="48" fill={`url(#${uid}-sun)`} />
           <circle cx="-170" cy="-52" r="17" fill="#FFE14D" />
         </g>
 
         {objects.map((o) => o.node)}
       </svg>
 
-      <div className="relative mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {ZONES.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={selected === id}
-            data-cursor="interactive"
-            onClick={() => setSelected((prev) => (prev === id ? null : id))}
-            onMouseEnter={() => setPreview(id)}
-            onMouseLeave={() => setPreview(null)}
-            onFocus={() => setPreview(id)}
-            onBlur={() => setPreview(null)}
-            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53F2B8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#040D24] ${
-              active === id
-                ? 'border-[#53F2B8]/75 bg-[#53F2B8]/15 text-[#53F2B8] shadow-[0_0_20px_rgba(83,242,184,0.22)]'
-                : 'border-white/12 bg-[#0B2558]/75 text-[#F2FEFF]/75 hover:border-[#3FBFC0]/50 hover:bg-[#1C618B]/55 hover:text-[#F2FEFF]'
-            }`}
-          >
-            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-            {label}
-          </button>
-        ))}
-      </div>
-      <p aria-live="polite" className="mt-2 text-center text-xs text-[#D0FEFF]/70">
-        {activeText}
-      </p>
+      {showControls && (
+        <>
+          <div className="relative mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {ZONES.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={selected === id}
+                data-cursor="interactive"
+                onClick={() => setSelected((prev) => (prev === id ? null : id))}
+                onMouseEnter={() => setPreview(id)}
+                onMouseLeave={() => setPreview(null)}
+                onFocus={() => setPreview(id)}
+                onBlur={() => setPreview(null)}
+                className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53F2B8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#040D24] ${
+                  active === id
+                    ? 'border-[#53F2B8]/75 bg-[#53F2B8]/15 text-[#53F2B8] shadow-[0_0_20px_rgba(83,242,184,0.22)]'
+                    : 'border-white/12 bg-[#0B2558]/75 text-[#F2FEFF]/75 hover:border-[#3FBFC0]/50 hover:bg-[#1C618B]/55 hover:text-[#F2FEFF]'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </div>
+          <p aria-live="polite" className="mt-2 text-center text-xs text-[#D0FEFF]/70">
+            {activeText}
+          </p>
+        </>
+      )}
     </div>
   );
 }

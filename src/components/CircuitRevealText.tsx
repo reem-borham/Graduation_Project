@@ -17,13 +17,15 @@ interface CircuitRevealTextProps {
   as?: HeadingTag;
   id?: string;
   className?: string;
+  /** Surface contrast mode so circuit glyphs stay razor-sharp on dark or light cards. */
+  surface?: 'dark' | 'light';
   /** Change this value to replay the circuits -> normal transition (e.g. house id). */
   triggerKey?: string | number;
   /** Wait until scrolled into view before playing the animation. */
   revealOnScroll?: boolean;
   /** Initial delay before starting the morph (lets slide-in panels settle first). */
   delayMs?: number;
-  /** How long the full circuit font holds before transforming letter-by-letter. */
+  /** How long the full Membra circuit font holds before transforming letter-by-letter. */
   circuitHoldMs?: number;
   /** Per-character stagger speed in ms. */
   charStepMs?: number;
@@ -102,20 +104,21 @@ function flattenChildrenToWords(node: ReactNode): { words: WordToken[]; totalCha
 }
 
 /**
- * Displays a crisp normal-font header (`Space Grotesk`) that first appears in
- * glowing Membra circuit typography with PCB trace lines, then visibly transforms
- * character-by-character through a Neon Gold electrical spark into the normal font.
+ * Displays a clean normal-font header (`Space Grotesk`) that first appears clearly
+ * in Membra circuit typography with animated PCB trace lines, then visibly transforms
+ * character-by-character through a glowing Gold/Mint spark into the normal font.
  */
 export function CircuitRevealText({
   children,
   as = 'span',
   id,
   className = '',
+  surface = 'dark',
   triggerKey,
   revealOnScroll = false,
-  delayMs = 160,
-  circuitHoldMs = 680,
-  charStepMs = 46,
+  delayMs = 180,
+  circuitHoldMs = 1050,
+  charStepMs = 64,
 }: CircuitRevealTextProps) {
   const prefersReducedMotion = useReducedMotion();
   const hostRef = useRef<HTMLElement | null>(null);
@@ -124,7 +127,7 @@ export function CircuitRevealText({
 
   const { words, totalChars } = useMemo(() => flattenChildrenToWords(children), [children]);
 
-  // -1 = all letters shown in glowing Membra circuits; 0..totalChars+1 = morph wave index; 'done' = settled normal font
+  // -1 = full Membra circuit display; 0..totalChars+1 = morph wave; done = settled normal font
   const [waveIndex, setWaveIndex] = useState<number>(-1);
   const [done, setDone] = useState(false);
 
@@ -158,13 +161,12 @@ export function CircuitRevealText({
     setDone(false);
 
     if (prefersReducedMotion) {
-      // Gentle crossfade from circuit font to normal font without flashing/scaling
       const t1 = window.setTimeout(() => {
         setWaveIndex(totalChars + 2);
-      }, 550);
+      }, 750);
       const t2 = window.setTimeout(() => {
         setDone(true);
-      }, 850);
+      }, 1050);
       return () => {
         window.clearTimeout(t1);
         window.clearTimeout(t2);
@@ -196,7 +198,7 @@ export function CircuitRevealText({
       if (nextIndex < endIndex) {
         rafId = requestAnimationFrame(tick);
       } else {
-        doneTimer = window.setTimeout(() => setDone(true), 240);
+        doneTimer = window.setTimeout(() => setDone(true), 280);
       }
     };
 
@@ -206,6 +208,17 @@ export function CircuitRevealText({
       if (doneTimer) window.clearTimeout(doneTimer);
     };
   }, [inView, replayId, totalChars, delayMs, circuitHoldMs, charStepMs, prefersReducedMotion]);
+
+  const isLight = surface === 'light';
+  const circuitColor = isLight ? '#1C618B' : '#53F2B8';
+  const circuitAccentColor = isLight ? '#B87800' : '#FFE14D';
+  const sparkColor = isLight ? '#C49218' : '#FFE14D';
+  const circuitShadow = isLight
+    ? '0 0 8px rgba(45, 144, 167, 0.35)'
+    : '0 0 11px rgba(83, 242, 184, 0.85), 0 0 22px rgba(63, 191, 192, 0.45)';
+  const sparkShadow = isLight
+    ? '0 0 10px rgba(196, 146, 24, 0.65)'
+    : '0 0 14px rgba(255, 225, 77, 0.98), 0 0 26px rgba(83, 242, 184, 0.85)';
 
   const Tag = as;
 
@@ -219,8 +232,10 @@ export function CircuitRevealText({
         <span className="inline-block">{children}</span>
       ) : (
         <span className="relative inline-block">
-          {/* Per-character circuit -> spark -> normal morph slots */}
-          <span className="inline" aria-label={words.map((w) => w.chars.map((c) => c.char).join('')).join('')}>
+          <span
+            className="inline"
+            aria-label={words.map((w) => w.chars.map((c) => c.char).join('')).join('')}
+          >
             {words.map((word, wIdx) => {
               if (word.isSpace) {
                 return <span key={`sp-${wIdx}`}> </span>;
@@ -232,45 +247,46 @@ export function CircuitRevealText({
                     const isSparking =
                       !prefersReducedMotion &&
                       (token.index === waveIndex || token.index === waveIndex - 1);
-                    const isNormal = token.index < waveIndex - 1 || (prefersReducedMotion && waveIndex >= 0);
+                    const isNormal =
+                      token.index < waveIndex - 1 || (prefersReducedMotion && waveIndex >= 0);
 
                     return (
                       <span
                         key={token.index}
                         className="relative inline-grid place-items-center align-baseline"
                       >
-                        {/* Normal letter (defines exact final slot width & height -> zero layout shift) */}
+                        {/* Normal Space Grotesk letter (controls layout box with zero shift) */}
                         <span
-                          className={`col-start-1 row-start-1 transition-all duration-200 ${
+                          className={`col-start-1 row-start-1 transition-all duration-250 ${
                             token.accentColorClass ?? ''
                           }`}
                           style={{
                             opacity: isNormal ? 1 : isSparking ? 0.85 : 0,
-                            transform: isSparking ? 'scale(1.06)' : 'scale(1)',
-                            color: isSparking ? '#FFE14D' : undefined,
-                            textShadow: isSparking
-                              ? '0 0 12px rgba(255, 225, 77, 0.95), 0 0 22px rgba(83, 242, 184, 0.7)'
-                              : 'none',
+                            transform: isSparking ? 'scale(1.08)' : 'scale(1)',
+                            color: isSparking ? sparkColor : undefined,
+                            textShadow: isSparking ? sparkShadow : 'none',
                           }}
                         >
                           {token.char}
                         </span>
 
-                        {/* Circuit letter (Membra typeface) centered directly over the normal slot */}
+                        {/* Explicit Membra circuit glyph (inline fontFamily so Tailwind layers never override it) */}
                         <span
                           aria-hidden="true"
-                          className="font-circuit pointer-events-none col-start-1 row-start-1 select-none text-[0.92em] leading-none transition-all duration-200"
+                          className="pointer-events-none col-start-1 row-start-1 select-none leading-none transition-all duration-250"
                           style={{
-                            opacity: isCircuit ? 1 : isSparking ? 0.72 : 0,
-                            transform: isSparking ? 'scale(1.12)' : 'scale(1)',
+                            fontFamily: "'Membra', 'Space Grotesk', sans-serif",
+                            fontWeight: 400,
+                            fontSynthesis: 'none',
+                            fontSize: '0.96em',
+                            opacity: isCircuit ? 1 : isSparking ? 0.78 : 0,
+                            transform: isSparking ? 'scale(1.14)' : 'scale(1)',
                             color: isSparking
-                              ? '#FFE14D'
+                              ? sparkColor
                               : token.isAccent
-                                ? '#FFE14D'
-                                : '#53F2B8',
-                            textShadow: isSparking
-                              ? '0 0 14px rgba(255, 225, 77, 0.95), 0 0 26px rgba(83, 242, 184, 0.8)'
-                              : '0 0 9px rgba(83, 242, 184, 0.75), 0 0 18px rgba(63, 191, 192, 0.4)',
+                                ? circuitAccentColor
+                                : circuitColor,
+                            textShadow: isSparking ? sparkShadow : circuitShadow,
                           }}
                         >
                           {token.char}
@@ -283,34 +299,34 @@ export function CircuitRevealText({
             })}
           </span>
 
-          {/* Animated PCB Circuit Trace + Solder Nodes underneath while circuits are transforming */}
+          {/* Animated PCB Circuit Trace + Solder Nodes underneath while morphing */}
           {!prefersReducedMotion && (
             <svg
               aria-hidden="true"
               viewBox="0 0 240 12"
               preserveAspectRatio="none"
               className="pointer-events-none absolute -bottom-2 left-0 h-2.5 w-full overflow-visible transition-opacity duration-300"
-              style={{ opacity: waveIndex >= totalChars ? 0 : 0.9 }}
+              style={{ opacity: waveIndex >= totalChars ? 0 : 0.95 }}
             >
               <defs>
                 <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#3FBFC0" stopOpacity="0.25" />
-                  <stop offset="50%" stopColor="#53F2B8" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#FFE14D" stopOpacity="1" />
+                  <stop offset="0%" stopColor={isLight ? '#1C618B' : '#3FBFC0'} stopOpacity="0.35" />
+                  <stop offset="50%" stopColor={isLight ? '#2D90A7' : '#53F2B8'} stopOpacity="0.95" />
+                  <stop offset="100%" stopColor={isLight ? '#C49218' : '#FFE14D'} stopOpacity="1" />
                 </linearGradient>
               </defs>
               <path
                 d="M 2 6 H 68 L 76 2 H 158 L 166 9 H 236"
                 fill="none"
                 stroke={`url(#${gradId})`}
-                strokeWidth="1.4"
+                strokeWidth="1.6"
                 strokeLinecap="round"
                 className="circuit-trace-draw"
               />
-              <circle cx="2" cy="6" r="2.2" fill="#3FBFC0" />
-              <circle cx="76" cy="2" r="2" fill="#53F2B8" />
-              <circle cx="166" cy="9" r="2" fill="#53F2B8" />
-              <circle cx="236" cy="9" r="2.4" fill="#FFE14D" />
+              <circle cx="2" cy="6" r="2.2" fill={isLight ? '#1C618B' : '#3FBFC0'} />
+              <circle cx="76" cy="2" r="2" fill={isLight ? '#2D90A7' : '#53F2B8'} />
+              <circle cx="166" cy="9" r="2" fill={isLight ? '#2D90A7' : '#53F2B8'} />
+              <circle cx="236" cy="9" r="2.4" fill={isLight ? '#C49218' : '#FFE14D'} />
             </svg>
           )}
         </span>

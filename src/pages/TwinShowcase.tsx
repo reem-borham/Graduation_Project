@@ -1,7 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowDown, ArrowRight, Check, Sparkles, UserPlus } from 'lucide-react';
+import { ArrowDown, ArrowRight, Check, LogIn, Sparkles, UserPlus } from 'lucide-react';
 import { CityEnergyBackground } from '../components/CityEnergyBackground';
 import { NeighborhoodIllustration } from '../components/NeighborhoodIllustration';
 import { MagicalCursor } from '../components/MagicalCursor';
@@ -58,7 +58,6 @@ export function TwinShowcase() {
 
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeId, setActiveId] = useState('start');
-  const [quickEmail, setQuickEmail] = useState('');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -88,12 +87,6 @@ export function TwinShowcase() {
     document
       .getElementById(id)
       ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-  };
-
-  const handleQuickSignUp = (e: FormEvent) => {
-    e.preventDefault();
-    const trimmed = quickEmail.trim();
-    navigate(trimmed ? `/register?email=${encodeURIComponent(trimmed)}` : '/register');
   };
 
   return (
@@ -300,40 +293,22 @@ export function TwinShowcase() {
                 Create your account and step into the twin.
               </p>
 
-              <form onSubmit={handleQuickSignUp} className="mt-6 space-y-3.5">
-                <div>
-                  <label
-                    htmlFor="quick-signup-email"
-                    className="mb-1.5 block text-xs font-medium tracking-wide text-[#F2FEFF]/85"
-                  >
-                    Email (optional)
-                  </label>
-                  <input
-                    id="quick-signup-email"
-                    type="email"
-                    autoComplete="email"
-                    value={quickEmail}
-                    onChange={(e) => setQuickEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full rounded-xl border border-white/12 bg-[#040D24]/90 px-3.5 py-3 text-sm text-[#F2FEFF] placeholder:text-[#D0FEFF]/40 transition-colors focus:border-[#53F2B8] focus:outline-none focus:ring-2 focus:ring-[#3FBFC0]/35"
-                  />
-                </div>
-
-                <MagneticButton type="submit">
+              <div className="mt-6 flex flex-col gap-3">
+                <MagneticButton type="button" onClick={() => navigate('/register')}>
+                  <UserPlus className="h-4 w-4" aria-hidden="true" />
                   <span>Create account</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
                 </MagneticButton>
-              </form>
 
-              <p className="mt-5 border-t border-[#3FBFC0]/20 pt-4 text-center text-sm text-[#D0FEFF]/75">
-                Already have an account?{' '}
                 <Link
                   to="/login"
-                  className="font-semibold text-[#53F2B8] transition-colors hover:text-[#FFE14D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE14D]"
+                  data-cursor="interactive"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#3FBFC0]/35 bg-[#0B2558]/70 px-5 py-3 text-sm font-semibold text-[#D0FEFF] backdrop-blur-md transition-all duration-200 hover:border-[#FFE14D]/60 hover:bg-[#1C618B]/45 hover:text-[#FFE14D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE14D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#040D24]"
                 >
-                  Sign in
+                  <LogIn className="h-4 w-4" aria-hidden="true" />
+                  <span>Sign in</span>
                 </Link>
-              </p>
+              </div>
             </div>
           </div>
         </section>
