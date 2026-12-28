@@ -61,6 +61,7 @@ export const HOUSE_STYLES: Record<string, IsolatedHouseStyle> = {
 export interface IsolatedHouseController {
   setViewAngle: (angle: IsolatedViewAngle) => void;
   setLightingMode: (mode: TwinLightMood) => void;
+  setSimulatedHour: (hour: number) => void;
   dispose: () => void;
 }
 
@@ -71,7 +72,7 @@ export interface IsolatedHouseController {
 export function buildIsolatedHouseViewer(
   container: HTMLElement,
   houseId: string,
-  initialMode: TwinLightMood,
+  initialHour: number,
   reducedMotion: boolean
 ): IsolatedHouseController {
   const style = HOUSE_STYLES[houseId] ?? HOUSE_STYLES['house-1'];
@@ -658,37 +659,50 @@ export function buildIsolatedHouseViewer(
 
   scene.add(houseRoot);
 
-  // Apply Golden Hour vs Night lighting to the isolated turntable house
-  const applyLightingMode = (mode: TwinLightMood) => {
-    if (mode === 'golden') {
-      hemi.color.set('#ffe0b8');
-      hemi.groundColor.set('#2a3d24');
-      hemi.intensity = 0.85;
-      keyLight.color.set('#ffd08a');
-      keyLight.intensity = 2.6;
-      keyLight.position.set(14, 14, 14);
-      rimLight.color.set('#53f2b8');
-      rimLight.intensity = 0.45;
-      roomBackMat.emissiveIntensity = 0.55;
-      coachGlowMat.emissiveIntensity = 0.85;
-      porchPointLight.intensity = 0.7;
-      renderer.toneMappingExposure = 1.02;
+  // Continuous 24-hour Morning -> Midday -> Golden Hour -> Night lighting on the isolated house
+  const applySimulatedHour = (hourFloat: number) => {
+    const h = ((hourFloat % 24) + 24) % 24;
+    const dayProgress = (h - 6.0) / 13.5;
+    const isDay = dayProgress > -0.06 && dayProgress < 1.06;
+    const clampedDay = Math.max(0, Math.min(1, dayProgress));
+    const elevDeg = isDay ? Math.sin(clampedDay * Math.PI) * 56 - 2 : -10;
+    const azimDeg = 148 - clampedDay * 265;
+
+    const nightFactor = elevDeg >= 10 ? 0 : elevDeg <= -4 ? 1 : (10 - elevDeg) / 14;
+    const goldenFactor =
+      elevDeg > -2 && elevDeg < 22 ? Math.sin(((elevDeg + 2) / 24) * Math.PI) : 0;
+
+    if (nightFactor < 0.85) {
+      const phi = THREE.MathUtils.degToRad(90 - Math.max(8, elevDeg));
+      const theta = THREE.MathUtils.degToRad(azimDeg);
+      keyLight.position.setFromSphericalCoords(22, phi, theta);
     } else {
-      hemi.color.set('#2d90a7');
-      hemi.groundColor.set('#08193d');
-      hemi.intensity = 0.75;
-      keyLight.color.set('#78b4e6');
-      keyLight.intensity = 0.95;
       keyLight.position.set(10, 18, -12);
-      rimLight.color.set('#53f2b8');
-      rimLight.intensity = 0.75;
-      roomBackMat.emissiveIntensity = 1.9;
-      coachGlowMat.emissiveIntensity = 2.4;
-      porchPointLight.intensity = 3.8;
-      renderer.toneMappingExposure = 1.14;
     }
+
+    const dayKey = new THREE.Color('#fff7e6').lerp(new THREE.Color('#ffd08a'), goldenFactor);
+    keyLight.color.copy(dayKey).lerp(new THREE.Color('#78b4e6'), nightFactor);
+    keyLight.intensity = THREE.MathUtils.lerp(2.7, 0.95, nightFactor);
+
+    const dayHemi = new THREE.Color('#cfe8ff').lerp(new THREE.Color('#ffe0b8'), goldenFactor);
+    hemi.color.copy(dayHemi).lerp(new THREE.Color('#2d90a7'), nightFactor);
+    hemi.groundColor.set('#2d4726').lerp(new THREE.Color('#08193d'), nightFactor);
+    hemi.intensity = THREE.MathUtils.lerp(0.92, 0.75, nightFactor);
+
+    rimLight.color.set('#53f2b8');
+    rimLight.intensity = THREE.MathUtils.lerp(0.38, 0.75, nightFactor);
+
+    const lampLevel = Math.min(1, goldenFactor * 0.45 + nightFactor * 1.0);
+    roomBackMat.emissiveIntensity = 0.08 + lampLevel * 1.82;
+    coachGlowMat.emissiveIntensity = 0.12 + lampLevel * 2.28;
+    porchPointLight.intensity = 0.1 + lampLevel * 3.7;
+    renderer.toneMappingExposure = THREE.MathUtils.lerp(0.98, 1.14, nightFactor);
   };
-  applyLightingMode(initialMode);
+
+  const applyLightingMode = (mode: TwinLightMood) => {
+    applySimulatedHour(mode === 'golden' ? 17.5 : 21.5);
+  };
+  applySimulatedHour(initialHour);
 
   interface OrbitTransition {
     startTarget: THREE.Vector3;
@@ -809,6 +823,7 @@ export function buildIsolatedHouseViewer(
       };
     },
     setLightingMode: applyLightingMode,
+    setSimulatedHour: applySimulatedHour,
     dispose: () => {
       cancelAnimationFrame(animId);
       resizeObserver.disconnect();

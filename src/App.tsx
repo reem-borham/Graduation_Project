@@ -11,6 +11,7 @@ import { TwinShowcase } from './pages/TwinShowcase';
 import { WorkspaceGate } from './pages/WorkspaceGate';
 
 const EnergyOperator = lazy(() => import('./pages/energy_operator'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
 
 function AnimatedRoutes() {
   const location = useLocation();
@@ -37,6 +38,21 @@ function AnimatedRoutes() {
               }
             >
               <EnergyOperator />
+            </Suspense>
+          }
+        />
+
+        <Route
+          path="/dashboard"
+          element={
+            <Suspense
+              fallback={
+                <div className="bg-ocean-gradient flex min-h-screen items-center justify-center text-sm text-[#D0FEFF]">
+                  Loading Energy Operator Dashboard...
+                </div>
+              }
+            >
+              <Dashboard />
             </Suspense>
           }
         />

@@ -422,7 +422,8 @@ export function HouseDetailSidePanel({
   onNextHouse,
   onFocusOnMap,
 }: HouseDetailSidePanelProps) {
-  const { house, batterySoc, simulationHour, simulationTime, lightingMode, history } = reading;
+  const { house, batterySoc, dayLabel, simulationHour, simulationTime, atmospherePhase, history } =
+    reading;
   const viewerRef = useRef<HTMLDivElement | null>(null);
   const viewerCtrlRef = useRef<IsolatedHouseController | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -439,7 +440,7 @@ export function HouseDetailSidePanel({
     const ctrl = buildIsolatedHouseViewer(
       el,
       house.profile.id,
-      lightingMode,
+      simulationHour,
       prefersReducedMotion
     );
     viewerCtrlRef.current = ctrl;
@@ -450,10 +451,10 @@ export function HouseDetailSidePanel({
     };
   }, [house.profile.id, prefersReducedMotion]);
 
-  // Sync isolated 3D house lighting seamlessly when Golden Hour / Night toggles
+  // Sync isolated 3D house lighting seamlessly across Morning -> Midday -> Golden Hour -> Night
   useEffect(() => {
-    viewerCtrlRef.current?.setLightingMode(lightingMode);
-  }, [lightingMode]);
+    viewerCtrlRef.current?.setSimulatedHour(simulationHour);
+  }, [simulationHour]);
 
   // Reset chart hover point when switching range or house
   useEffect(() => {
@@ -544,7 +545,7 @@ export function HouseDetailSidePanel({
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#FFE14D]">
               <Clock className="h-3 w-3" aria-hidden="true" />
-              {simulationTime} ({lightingMode === 'golden' ? 'Golden Hour' : 'Night'})
+              {dayLabel} · {simulationTime} ({atmospherePhase})
             </span>
           </div>
         </div>

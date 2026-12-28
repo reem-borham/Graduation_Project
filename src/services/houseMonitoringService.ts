@@ -3,6 +3,11 @@ import {
   type HouseSnapshot,
   type NeighborhoodSnapshot,
 } from '../data/operatorTwinData';
+import {
+  getAtmospherePhase,
+  SIMULATION_DAYS,
+  type AtmospherePhase,
+} from './simulationEngineService';
 
 export interface HouseQuickSummary {
   id: string;
@@ -36,9 +41,11 @@ export interface HouseHistoryBundle {
 export interface HouseDetailedReading {
   house: HouseSnapshot;
   batterySoc: number;
+  dayIndex: number;
+  dayLabel: string;
   simulationHour: number;
   simulationTime: string;
-  lightingMode: 'golden' | 'night';
+  atmospherePhase: AtmospherePhase;
   voltageV: string;
   powerFactor: string;
   meterId: string;
@@ -151,12 +158,14 @@ export const houseMonitoringService = {
   getHouseDetails(
     houseId: string,
     simHour: number,
-    lightingMode: 'golden' | 'night'
+    dayIndex = 0
   ): HouseDetailedReading | null {
     const snap = getNeighborhoodSnapshot(simHour);
     const houseIdx = snap.houses.findIndex((item) => item.profile.id === houseId);
     if (houseIdx < 0) return null;
     const house = snap.houses[houseIdx];
+    const safeDay = ((dayIndex % SIMULATION_DAYS.length) + SIMULATION_DAYS.length) % SIMULATION_DAYS.length;
+    const dayInfo = SIMULATION_DAYS[safeDay];
 
     const houseNum = house.profile.code.replace('H', '');
     const dailySolarKwh = house.hourlySolar.reduce((acc, v) => acc + v, 0).toFixed(1);
@@ -166,9 +175,11 @@ export const houseMonitoringService = {
     return {
       house,
       batterySoc: snap.batterySoc,
+      dayIndex: safeDay,
+      dayLabel: dayInfo.short,
       simulationHour: snap.hour,
       simulationTime: snap.formattedTime,
-      lightingMode,
+      atmospherePhase: getAtmospherePhase(snap.hour),
       voltageV: `${voltage} V`,
       powerFactor: house.demandKw > 4 ? '0.96' : '0.99',
       meterId: `SM-A1-0${houseNum}`,
