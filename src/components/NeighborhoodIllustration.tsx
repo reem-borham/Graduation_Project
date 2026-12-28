@@ -1,0 +1,278 @@
+import { useState } from 'react';
+import { BatteryCharging, Home, Sun, UtilityPole } from 'lucide-react';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+
+type Zone = 'solar' | 'battery' | 'grid' | 'houses';
+
+const ZONES = [
+  { id: 'solar', label: 'Solar', icon: Sun, text: 'Rooftops turn daylight into power.' },
+  { id: 'battery', label: 'Battery', icon: BatteryCharging, text: 'Spare sunshine is saved for later.' },
+  { id: 'grid', label: 'Grid', icon: UtilityPole, text: 'The grid steps in when the city needs more.' },
+  { id: 'houses', label: 'Buildings', icon: Home, text: 'Every home and tower has its own rhythm of demand.' },
+] as const;
+
+// Isometric projection: x runs down-right, y runs down-left, z is height.
+const px = (x: number, y: number) => (x - y) * 24;
+const py = (x: number, y: number, z = 0) => (x + y) * 14 - z * 26;
+const pts = (...p: number[][]) => p.map(([x, y, z = 0]) => `${px(x, y)},${py(x, y, z)}`).join(' ');
+const line = (...p: number[][]) => `M${p.map(([x, y]) => `${px(x, y)} ${py(x, y)}`).join(' L')}`;
+
+// City blocks: [column, row, height, rooftop solar]. Taller towers sit at the back.
+const BLOCKS: [number, number, number, boolean][] = [
+  [0, 0, 2.6, true], [1, 0, 3.6, false], [2, 0, 2.9, true], [3, 0, 4.1, false], [4, 0, 2.4, true],
+  [0, 1, 1.8, false], [1, 1, 2.3, true], [3, 1, 2.6, true], [4, 1, 3.1, false],
+  [0, 2, 1.1, true], [1, 2, 1.5, false], [2, 2, 1.2, true], [3, 2, 1.7, false],
+  [0, 3, 0.7, true], [2, 3, 0.8, true], [4, 3, 0.9, true],
+];
+const at = (i: number) => 0.4 + i * 2.1;
+const PARK: [number, number] = [at(3) + 0.75, at(3) + 0.75];
+
+// Power runs from the battery and the grid along the streets.
+const STREETS_X = [2.2, 4.3, 6.4, 8.5];
+const STREETS_Y = [2.2, 4.3, 6.4];
+const W = 10.7;
+const D = 8.6;
+const BATTERY_FLOW = [line([8.9, 4.3], [0.2, 4.3]), line([8.5, 4.3], [8.5, 2.2], [0.2, 2.2])];
+const GRID_FLOW = [line([3.2, 7.4], [4.3, 7.4], [4.3, 6.4], [10.5, 6.4]), line([4.3, 6.4], [4.3, 0.2])];
+
+function Tower({ col, row, h, solar }: { col: number; row: number; h: number; solar: boolean }) {
+  const x = at(col);
+  const y = at(row);
+  const X = x + 1.5;
+  const Y = y + 1.5;
+  const floors = Array.from({ length: Math.floor((h - 0.2) / 0.42) }, (_, i) => 0.22 + i * 0.42);
+
+  return (
+    <g>
+      <polygon points={pts([x, Y], [X, Y], [X, Y, h], [x, Y, h])} fill="url(#wall)" />
+      <polygon points={pts([X, y], [X, Y], [X, Y, h], [X, y, h])} fill="#17154A" />
+      <polygon points={pts([x, y, h], [X, y, h], [X, Y, h], [x, Y, h])} fill="#5A4CC4" stroke="#A99BFF" strokeWidth="0.8" />
+      {floors.map((z, f) =>
+        [0.18, 0.62, 1.06].map((o, i) => (
+          <g key={`${z}-${o}`}>
+            <polygon
+              points={pts([x + o, Y, z], [x + o + 0.26, Y, z], [x + o + 0.26, Y, z + 0.2], [x + o, Y, z + 0.2])}
+              fill="#FFD98A"
+              opacity={(f * 3 + i + col) % 4 === 0 ? 0.18 : 0.95}
+            />
+            <polygon
+              points={pts([X, y + o, z], [X, y + o + 0.26, z], [X, y + o + 0.26, z + 0.2], [X, y + o, z + 0.2])}
+              fill="#65E8D0"
+              opacity={(f + i * 2 + row) % 3 === 0 ? 0.15 : 0.6}
+            />
+          </g>
+        ))
+      )}
+      {solar && (
+        <g stroke="#0B2B3A">
+          <polygon points={pts([x + 0.2, y + 0.2, h], [X - 0.2, y + 0.2, h], [X - 0.2, Y - 0.2, h], [x + 0.2, Y - 0.2, h])} fill="url(#panel)" />
+          <path d={line([x + 0.75, y + 0.2], [x + 0.75, Y - 0.2])} transform={`translate(0 ${-h * 26})`} />
+          <path d={line([x + 0.2, y + 0.75], [X - 0.2, y + 0.75])} transform={`translate(0 ${-h * 26})`} />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/**
+ * Explorable twin of the neighborhood. Hover, focus or tap a source to highlight it.
+ */
+export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { svgClassName?: string }) {
+  const reduceMotion = useReducedMotion();
+  const [selected, setSelected] = useState<Zone | null>(null);
+  const [preview, setPreview] = useState<Zone | null>(null);
+  const active = preview ?? selected;
+
+  const dim = (...zones: Zone[]) => ({
+    opacity: !active || zones.includes(active) ? 1 : 0.2,
+    transition: 'opacity 250ms ease',
+  });
+
+  const activeText =
+    ZONES.find((z) => z.id === active)?.text ??
+    'Pick a source to see where it sits in the twin.';
+
+  const flow = (paths: string[], color: string) =>
+    paths.map((path) => (
+      <g key={path}>
+        <path d={path} stroke={color} strokeWidth="6" strokeOpacity="0.18" fill="none" />
+        <path d={path} stroke={color} strokeWidth="1.8" fill="none" className="animate-dash-flow" />
+        {!reduceMotion &&
+          [0, 1.6].map((delay) => (
+            <circle key={delay} r="3.2" fill={color} opacity="0">
+              <animate attributeName="opacity" values="1;1" dur="3.2s" begin={`${delay}s`} repeatCount="indefinite" />
+              <animateMotion path={path} dur="3.2s" begin={`${delay}s`} repeatCount="indefinite" />
+            </circle>
+          ))}
+      </g>
+    ));
+
+  // Everything standing on the platform, drawn back to front.
+  const coreX = px(at(2) + 0.75, at(1) + 0.75);
+  const coreY = py(at(2) + 0.75, at(1) + 0.75);
+  const objects = [
+    ...BLOCKS.map(([col, row, h, solar]) => ({
+      depth: at(col) + at(row),
+      node: (
+        <g key={`b${col}-${row}`} style={dim('houses', ...(solar ? (['solar'] as Zone[]) : []))}>
+          <Tower col={col} row={row} h={h} solar={solar} />
+        </g>
+      ),
+    })),
+    {
+      // The glowing twin core at the heart of the city.
+      depth: at(2) + at(1),
+      node: (
+        <g key="core" transform={`translate(${coreX} ${coreY})`}>
+          <path d="M-20 0 L-6 -168 L6 -168 L20 0 L0 12 Z" fill="url(#core)" stroke="#B5FFF0" />
+          <path d="M0 12 L0 -168" stroke="#B5FFF0" strokeOpacity="0.7" />
+          {[-52, -100, -146].map((y, i) => (
+            <ellipse key={y} cy={y} rx={30 - i * 6} ry={11 - i * 2} stroke="#65E8D0" strokeWidth="1.5" className="animate-pulse-node" />
+          ))}
+          <circle cy="-176" r="22" fill="url(#halo)" />
+          <circle cy="-176" r="5" fill="#FFFFFF" />
+          {!reduceMotion &&
+            [0, 1.5].map((delay) => (
+              <ellipse key={delay} cy="-176" stroke="#65E8D0" opacity="0">
+                <animate attributeName="rx" values="6;90" dur="3s" begin={`${delay}s`} repeatCount="indefinite" />
+                <animate attributeName="ry" values="3;34" dur="3s" begin={`${delay}s`} repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.8;0" dur="3s" begin={`${delay}s`} repeatCount="indefinite" />
+              </ellipse>
+            ))}
+        </g>
+      ),
+    },
+    {
+      depth: PARK[0] + PARK[1],
+      node: (
+        <g key="park" style={dim()}>
+          {[[-18, 0], [0, -10], [16, 2], [-2, 10]].map(([dx, dy]) => (
+            <g key={`${dx}${dy}`} transform={`translate(${px(...PARK) + dx} ${py(...PARK) + dy})`}>
+              <path d="M0 0v-8" stroke="#4A45A0" strokeWidth="2" />
+              <circle cy="-13" r="7" fill="#2F9E8F" />
+              <circle cx="-2" cy="-15" r="3.5" fill="#B5FFF0" opacity="0.8" />
+            </g>
+          ))}
+        </g>
+      ),
+    },
+    {
+      depth: at(4) + at(2),
+      node: (
+        <g key="battery" style={dim('battery')}>
+          <polygon points={pts([9, 5.8], [10.3, 5.8], [10.3, 5.8, 1.9], [9, 5.8, 1.9])} fill="#1F4F66" />
+          <polygon points={pts([10.3, 4.7], [10.3, 5.8], [10.3, 5.8, 1.9], [10.3, 4.7, 1.9])} fill="#12303F" />
+          <polygon points={pts([9, 4.7, 1.9], [10.3, 4.7, 1.9], [10.3, 5.8, 1.9], [9, 5.8, 1.9])} fill="#65E8D0" />
+          {[0.3, 0.8, 1.3].map((z) => (
+            <polygon key={z} points={pts([9.2, 5.8, z], [10.1, 5.8, z], [10.1, 5.8, z + 0.32], [9.2, 5.8, z + 0.32])} fill="#65E8D0" className="animate-pulse-node" />
+          ))}
+        </g>
+      ),
+    },
+    {
+      depth: at(1) + at(3),
+      node: (
+        <g key="grid" style={dim('grid')} stroke="#C3B8FF" strokeWidth="2" fill="none">
+          <g transform={`translate(${px(3.2, 7.4)} ${py(3.2, 7.4)}) scale(0.62)`}>
+            <path d="M-20 0 L0 -100 L20 0 M-13 -34 L13 -34 M-8 -60 L8 -60 M-26 -82 L26 -82 M-13 -34 L8 -60 M13 -34 L-8 -60 M-20 0 L13 -34 M20 0 L-13 -34" />
+            <circle cy="-104" r="4" fill="#C3B8FF" className="animate-pulse-node" />
+          </g>
+        </g>
+      ),
+    },
+  ].sort((a, b) => a.depth - b.depth);
+
+  return (
+    <div className="relative mx-auto w-full max-w-[640px] select-none">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-tr from-[#6655D9]/40 via-[#65E8D0]/20 to-[#D8B878]/10 blur-3xl"
+      />
+
+      <svg
+        viewBox="-222 -105 495 395"
+        fill="none"
+        className={`relative w-full ${svgClassName}`}
+        role="img"
+        aria-label="Digital twin of a city powered by solar, battery and grid"
+      >
+        <defs>
+          <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#3B2F8F" stopOpacity="0.85" />
+            <stop offset="1" stopColor="#10324A" stopOpacity="0.9" />
+          </linearGradient>
+          <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#7A68E8" />
+            <stop offset="1" stopColor="#453A9E" />
+          </linearGradient>
+          <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#B5FFF0" />
+            <stop offset="1" stopColor="#2FB8C4" />
+          </linearGradient>
+          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#4438A8" />
+            <stop offset="1" stopColor="#201C62" />
+          </linearGradient>
+          <linearGradient id="core" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#B5FFF0" />
+            <stop offset="1" stopColor="#6655D9" stopOpacity="0.85" />
+          </linearGradient>
+          <radialGradient id="halo">
+            <stop offset="0" stopColor="#B5FFF0" />
+            <stop offset="1" stopColor="#65E8D0" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="sun">
+            <stop offset="0" stopColor="#FFE4A8" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#D8B878" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        {/* Platform slab, grid and streets */}
+        <polygon points={pts([0, D], [W, D], [W, D, -0.55], [0, D, -0.55])} fill="#151245" />
+        <polygon points={pts([W, 0], [W, D], [W, D, -0.55], [W, 0, -0.55])} fill="#0C0B2B" />
+        <polygon points={pts([0, 0], [W, 0], [W, D], [0, D])} fill="url(#ground)" stroke="#65E8D0" strokeWidth="1.5" />
+        <g stroke="#090B24" strokeWidth="7" strokeOpacity="0.8">
+          {STREETS_X.map((x) => <path key={x} d={line([x, 0], [x, D])} />)}
+          {STREETS_Y.map((y) => <path key={y} d={line([0, y], [W, y])} />)}
+        </g>
+
+        <g style={dim('battery', 'houses')}>{flow(BATTERY_FLOW, '#65E8D0')}</g>
+        <g style={dim('grid', 'houses')}>{flow(GRID_FLOW, '#A99BFF')}</g>
+
+        {/* Sun */}
+        <g style={dim('solar')}>
+          <circle cx="-170" cy="-52" r="46" fill="url(#sun)" />
+          <circle cx="-170" cy="-52" r="17" fill="#FFD98A" />
+        </g>
+
+        {objects.map((o) => o.node)}
+      </svg>
+
+      <div className="relative mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {ZONES.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={selected === id}
+            data-cursor="interactive"
+            onClick={() => setSelected((prev) => (prev === id ? null : id))}
+            onMouseEnter={() => setPreview(id)}
+            onMouseLeave={() => setPreview(null)}
+            onFocus={() => setPreview(id)}
+            onBlur={() => setPreview(null)}
+            className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#65E8D0] ${active === id
+                ? 'border-[#65E8D0]/70 bg-[#65E8D0]/15 text-[#65E8D0]'
+                : 'border-white/10 bg-[#171638]/60 text-[#F5F5FA]/75'
+              }`}
+          >
+            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+            {label}
+          </button>
+        ))}
+      </div>
+      <p aria-live="polite" className="mt-2 text-center text-xs text-[#F5F5FA]/60">
+        {activeText}
+      </p>
+    </div>
+  );
+}
