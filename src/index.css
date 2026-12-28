@@ -1,29 +1,108 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Membra';
+  src: url('./assets/fonts/membra.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  /* Core 7-Color Palette (High-Contrast Abyssal Oceanic + Neon Gold) */
+  --color-abyss: #040D24;
+  --color-rurikon: #0B2558;
+  --color-blue-oasis: #1C618B;
+  --color-larkspur: #2D90A7;
+  --color-blue-lemonade: #3FBFC0;
+  --color-aventurine: #53F2B8;
+  --color-spearmint: #D0FEFF;
+  --color-neon-gold: #FFE14D;
+
+  /* Font Families */
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-circuit: 'Membra', 'Space Grotesk', 'Inter', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
 @layer base {
   :root {
-    --color-bg-primary: #080b20;
-    --color-bg-secondary: #171638;
-    --color-purple: #6655d9;
-    --color-turquoise: #65e8d0;
-    --color-gold: #d8b878;
-    --color-text: #f5f5fa;
+    --color-bg-abyss: #040D24;
+    --color-bg-primary: #0B2558;
+    --color-bg-secondary: #1C618B;
+    --color-mid: #2D90A7;
+    --color-accent: #3FBFC0;
+    --color-highlight: #53F2B8;
+    --color-neon-gold: #FFE14D;
+    --color-text: #F2FEFF;
   }
 
   html,
   body {
-    background-color: #080b20;
-    color: #f5f5fa;
+    min-height: 100%;
+    background-color: #040D24;
+    background-image:
+      radial-gradient(ellipse 75% 55% at 14% 12%, rgba(28, 97, 139, 0.34) 0%, transparent 58%),
+      radial-gradient(ellipse 65% 50% at 86% 20%, rgba(45, 144, 167, 0.2) 0%, transparent 56%),
+      radial-gradient(ellipse 55% 48% at 80% 86%, rgba(83, 242, 184, 0.12) 0%, transparent 58%),
+      radial-gradient(ellipse 46% 42% at 16% 88%, rgba(255, 225, 77, 0.08) 0%, transparent 56%),
+      linear-gradient(140deg, #030A1C 0%, #051330 42%, #0B2558 84%, #10366B 100%);
+    background-attachment: fixed;
+    color: #F2FEFF;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     overflow-x: hidden;
   }
 
+  /* Clean modern display typeface at rest; Membra is reserved for the circuit-to-normal reveal */
   h1,
   h2,
   h3,
   .font-display {
     font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
+
+  .font-circuit {
+    font-family: 'Membra', 'Space Grotesk', sans-serif;
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: 0.02em;
+  }
+
+  a,
+  button,
+  select,
+  [role='button'] {
+    cursor: pointer;
+  }
+}
+
+/* Deep high-contrast oceanic gradient matching the original midnight punch */
+.bg-ocean-gradient {
+  background-color: #040D24;
+  background-image:
+    radial-gradient(ellipse 75% 55% at 14% 12%, rgba(28, 97, 139, 0.34) 0%, transparent 58%),
+    radial-gradient(ellipse 65% 50% at 86% 20%, rgba(45, 144, 167, 0.2) 0%, transparent 56%),
+    radial-gradient(ellipse 55% 48% at 80% 86%, rgba(83, 242, 184, 0.12) 0%, transparent 58%),
+    radial-gradient(ellipse 46% 42% at 16% 88%, rgba(255, 225, 77, 0.08) 0%, transparent 56%),
+    linear-gradient(140deg, #030A1C 0%, #051330 42%, #0B2558 84%, #10366B 100%);
+  background-attachment: fixed;
+}
+
+/* Crisp dark Rurikon glass surface for dramatic foreground contrast */
+.glass-panel {
+  background: linear-gradient(
+    155deg,
+    rgba(13, 44, 98, 0.84) 0%,
+    rgba(7, 22, 54, 0.92) 100%
+  );
+  border: 1px solid rgba(208, 254, 255, 0.14);
+  box-shadow:
+    0 26px 72px -10px rgba(2, 6, 20, 0.86),
+    inset 0 1px 0 0 rgba(208, 254, 255, 0.12);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
 }
 
 /* Ambient energy wave & orb animations */
@@ -100,6 +179,21 @@
   }
 }
 
+@keyframes circuitTraceDraw {
+  from {
+    stroke-dashoffset: 240;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.circuit-trace-draw {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: circuitTraceDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .animate-drift-slow {
   animation: driftSlow 18s ease-in-out infinite;
 }
@@ -136,14 +230,14 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #080b20;
+  background: #040D24;
 }
 ::-webkit-scrollbar-thumb {
-  background: #272554;
+  background: #1C618B;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #6655d9;
+  background: #3FBFC0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -153,7 +247,8 @@
   .animate-float-gentle,
   .animate-border-glow,
   .animate-pulse-node,
-  .animate-dash-flow {
+  .animate-dash-flow,
+  .circuit-trace-draw {
     animation: none !important;
   }
 }

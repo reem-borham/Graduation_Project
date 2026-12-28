@@ -90,7 +90,7 @@ export function MagicalCursor() {
 
     const spawnParticle = (x: number, y: number, speed = 0.6) => {
       if (particles.length > 48) particles.shift();
-      const isTurquoise = Math.random() > 0.45;
+      const roll = Math.random();
       particles.push({
         x: x + (Math.random() - 0.5) * 6,
         y: y + (Math.random() - 0.5) * 6,
@@ -99,7 +99,7 @@ export function MagicalCursor() {
         life: 0,
         maxLife: 24 + Math.random() * 18,
         size: 1.2 + Math.random() * 1.8,
-        color: isTurquoise ? '101, 232, 208' : '102, 85, 217',
+        color: roll > 0.65 ? '255, 225, 77' : roll > 0.3 ? '83, 242, 184' : '63, 191, 192',
       });
     };
 
@@ -151,7 +151,7 @@ export function MagicalCursor() {
           life: 0,
           maxLife: 22 + Math.random() * 10,
           size: 1.5 + Math.random() * 1.5,
-          color: i % 2 === 0 ? '101, 232, 208' : '216, 184, 120',
+          color: i % 2 === 0 ? '255, 225, 77' : '83, 242, 184',
         });
       }
     };
@@ -186,7 +186,7 @@ export function MagicalCursor() {
         trail.shift();
       }
 
-      // Soft purple/turquoise light trail
+      // Soft Aventurine / Blue Lemonade light trail
       if (trail.length > 2) {
         for (let i = 1; i < trail.length; i++) {
           const prev = trail[i - 1];
@@ -197,8 +197,8 @@ export function MagicalCursor() {
           ctx.lineTo(curr.x, curr.y);
           ctx.strokeStyle =
             i % 2 === 0
-              ? `rgba(101, 232, 208, ${(progress * 0.28).toFixed(3)})`
-              : `rgba(102, 85, 217, ${(progress * 0.34).toFixed(3)})`;
+              ? `rgba(83, 242, 184, ${(progress * 0.3).toFixed(3)})`
+              : `rgba(63, 191, 192, ${(progress * 0.34).toFixed(3)})`;
           ctx.lineWidth = 1.5 + progress * 3.5;
           ctx.lineCap = 'round';
           ctx.stroke();
@@ -239,13 +239,13 @@ export function MagicalCursor() {
 
         ctx.beginPath();
         ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(101, 232, 208, ${r.alpha.toFixed(3)})`;
+        ctx.strokeStyle = `rgba(83, 242, 184, ${r.alpha.toFixed(3)})`;
         ctx.lineWidth = 1.6;
         ctx.stroke();
 
         ctx.beginPath();
         ctx.arc(r.x, r.y, r.radius * 0.68, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(102, 85, 217, ${(r.alpha * 0.85).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(255, 225, 77, ${(r.alpha * 0.85).toFixed(3)})`;
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -262,9 +262,9 @@ export function MagicalCursor() {
           haloRadius
         );
         const haloAlpha = 0.22 + state.hoverIntensity * 0.24;
-        grad.addColorStop(0, `rgba(101, 232, 208, ${(haloAlpha + 0.2).toFixed(3)})`);
-        grad.addColorStop(0.45, `rgba(102, 85, 217, ${haloAlpha.toFixed(3)})`);
-        grad.addColorStop(1, 'rgba(102, 85, 217, 0)');
+        grad.addColorStop(0, `rgba(83, 242, 184, ${(haloAlpha + 0.2).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgba(63, 191, 192, ${haloAlpha.toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(45, 144, 167, 0)');
 
         ctx.beginPath();
         ctx.arc(state.orbX, state.orbY, haloRadius, 0, Math.PI * 2);
@@ -275,8 +275,8 @@ export function MagicalCursor() {
         ctx.beginPath();
         ctx.arc(state.orbX, state.orbY, coreRadius, 0, Math.PI * 2);
         ctx.fillStyle = state.hoverInteractive
-          ? 'rgba(101, 232, 208, 0.92)'
-          : 'rgba(245, 245, 250, 0.78)';
+          ? 'rgba(83, 242, 184, 0.95)'
+          : 'rgba(208, 254, 255, 0.85)';
         ctx.fill();
       }
 

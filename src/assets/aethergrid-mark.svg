@@ -1,12 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
     <linearGradient id="aetherMarkGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6655D9" />
-      <stop offset="60%" stop-color="#65E8D0" />
-      <stop offset="100%" stop-color="#D8B878" />
+      <stop offset="0%" stop-color="#3FBFC0" />
+      <stop offset="52%" stop-color="#53F2B8" />
+      <stop offset="100%" stop-color="#FFE14D" />
+    </linearGradient>
+    <linearGradient id="aetherBgGrad" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B2558" />
+      <stop offset="100%" stop-color="#1C618B" />
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="#171638" stroke="url(#aetherMarkGrad)" stroke-width="2" />
-  <path d="M32 14L46 22V42L32 50L18 42V22L32 14Z" stroke="#65E8D0" stroke-width="2" stroke-linejoin="round" />
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#aetherBgGrad)" stroke="url(#aetherMarkGrad)" stroke-width="2" />
+  <path d="M32 14L46 22V42L32 50L18 42V22L32 14Z" stroke="#D0FEFF" stroke-width="2" stroke-linejoin="round" />
   <path d="M34 21L24 34H32L30 43L40 30H32L34 21Z" fill="url(#aetherMarkGrad)" />
 </svg>

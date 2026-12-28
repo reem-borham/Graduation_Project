@@ -4,10 +4,10 @@ import { useAuth } from '../hooks/useAuth';
 
 function SessionCheckingScreen() {
   return (
-    <div className="min-h-screen bg-[#080B20] text-[#F5F5FA] flex items-center justify-center">
-      <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#171638]/70 px-5 py-3.5 backdrop-blur-xl shadow-xl">
-        <Loader2 className="h-5 w-5 animate-spin text-[#65E8D0]" />
-        <span className="text-sm font-medium tracking-wide text-[#F5F5FA]/90">
+    <div className="bg-ocean-gradient flex min-h-screen items-center justify-center text-[#D0FEFF]">
+      <div className="glass-panel flex items-center gap-3 rounded-2xl px-5 py-3.5">
+        <Loader2 className="h-5 w-5 animate-spin text-[#FFE14D]" aria-hidden="true" />
+        <span className="text-sm font-medium tracking-wide text-[#D0FEFF]/90">
           Verifying operator session...
         </span>
       </div>

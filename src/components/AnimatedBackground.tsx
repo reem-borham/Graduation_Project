@@ -14,9 +14,10 @@ interface DustParticle {
 }
 
 const PARTICLE_COLORS = [
-  'rgba(101, 232, 208, ', // Turquoise #65E8D0
-  'rgba(102, 85, 217, ',  // Purple #6655D9
-  'rgba(216, 184, 120, ', // Gold #D8B878
+  'rgba(83, 242, 184, ',  // Aventurine #53F2B8
+  'rgba(63, 191, 192, ',  // Blue Lemonade #3FBFC0
+  'rgba(255, 225, 77, ',  // Neon Gold #FFE14D
+  'rgba(208, 254, 255, ', // Spearmint Water #D0FEFF
 ];
 
 export function AnimatedBackground() {
@@ -65,14 +66,14 @@ export function AnimatedBackground() {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const particleCount = Math.min(40, Math.max(20, Math.floor((width * height) / 38000)));
+    const particleCount = Math.min(42, Math.max(22, Math.floor((width * height) / 36000)));
     const particles: DustParticle[] = Array.from({ length: particleCount }, (_, idx) => ({
       x: Math.random() * width,
       y: Math.random() * height,
       vx: (Math.random() - 0.5) * 0.22,
       vy: -0.08 - Math.random() * 0.2,
       radius: 0.9 + Math.random() * 1.7,
-      alpha: 0.18 + Math.random() * 0.42,
+      alpha: 0.2 + Math.random() * 0.44,
       phase: Math.random() * Math.PI * 2,
       color: PARTICLE_COLORS[idx % PARTICLE_COLORS.length],
     }));
@@ -143,14 +144,14 @@ export function AnimatedBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden bg-[#080B20]"
+      className="bg-ocean-gradient pointer-events-none fixed inset-0 overflow-hidden"
     >
       {/* Subtle deep architectural grid */}
       <div
-        className="absolute inset-0 opacity-[0.18]"
+        className="absolute inset-0 opacity-[0.16]"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(102, 85, 217, 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(101, 232, 208, 0.09) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(63, 191, 192, 0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 225, 77, 0.08) 1px, transparent 1px)',
           backgroundSize: '64px 64px',
           maskImage:
             'radial-gradient(ellipse 80% 75% at 50% 45%, black 25%, transparent 100%)',
@@ -164,42 +165,42 @@ export function AnimatedBackground() {
         style={prefersReducedMotion ? undefined : { x: orb1X, y: orb1Y }}
         className="absolute -top-36 -left-28 h-[520px] w-[520px]"
       >
-        <div className="h-full w-full rounded-full bg-[#6655D9]/24 blur-[130px] animate-drift-slow" />
+        <div className="h-full w-full rounded-full bg-[#1C618B]/28 blur-[135px] animate-drift-slow" />
       </motion.div>
 
       <motion.div
         style={prefersReducedMotion ? undefined : { x: orb2X, y: orb2Y }}
         className="absolute -bottom-40 -right-24 h-[540px] w-[540px]"
       >
-        <div className="h-full w-full rounded-full bg-[#65E8D0]/16 blur-[140px] animate-drift-reverse" />
+        <div className="h-full w-full rounded-full bg-[#3FBFC0]/15 blur-[145px] animate-drift-reverse" />
       </motion.div>
 
       <motion.div
         style={prefersReducedMotion ? undefined : { x: ribbonX, y: ribbonY }}
-        className="absolute top-1/3 left-1/2 -translate-x-1/2 h-[340px] w-[420px]"
+        className="absolute top-[22%] left-[44%] h-[340px] w-[400px] -translate-x-1/2"
       >
-        <div className="h-full w-full rounded-full bg-[#D8B878]/[0.05] blur-[120px] animate-drift-slow" />
+        <div className="h-full w-full rounded-full bg-[#FFE14D]/[0.07] blur-[125px] animate-drift-slow" />
       </motion.div>
 
       {/* Slow-moving energy ribbons */}
       <motion.svg
         style={prefersReducedMotion ? undefined : { x: ribbonX, y: ribbonY }}
-        className="absolute inset-0 h-full w-full opacity-55"
+        className="absolute inset-0 h-full w-full opacity-65"
         viewBox="0 0 1440 900"
         preserveAspectRatio="none"
       >
         <defs>
-          <linearGradient id="ribbonPurple" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#6655D9" stopOpacity="0" />
-            <stop offset="35%" stopColor="#6655D9" stopOpacity="0.32" />
-            <stop offset="68%" stopColor="#65E8D0" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#65E8D0" stopOpacity="0" />
+          <linearGradient id="ribbonOasis" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#1C618B" stopOpacity="0" />
+            <stop offset="32%" stopColor="#3FBFC0" stopOpacity="0.4" />
+            <stop offset="68%" stopColor="#53F2B8" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="#FFE14D" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="ribbonTurquoise" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#65E8D0" stopOpacity="0" />
-            <stop offset="45%" stopColor="#65E8D0" stopOpacity="0.22" />
-            <stop offset="80%" stopColor="#D8B878" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#6655D9" stopOpacity="0" />
+          <linearGradient id="ribbonGold" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#3FBFC0" stopOpacity="0" />
+            <stop offset="45%" stopColor="#FFE14D" stopOpacity="0.32" />
+            <stop offset="80%" stopColor="#53F2B8" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#2D90A7" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -207,13 +208,13 @@ export function AnimatedBackground() {
           <path
             d="M-120,620 C220,500 520,740 860,570 C1140,430 1320,520 1560,420"
             fill="none"
-            stroke="url(#ribbonPurple)"
+            stroke="url(#ribbonOasis)"
             strokeWidth="2.5"
           />
           <path
             d="M-140,655 C240,545 540,775 880,605 C1150,470 1330,555 1580,455"
             fill="none"
-            stroke="url(#ribbonPurple)"
+            stroke="url(#ribbonOasis)"
             strokeWidth="1.2"
             opacity="0.55"
           />
@@ -223,7 +224,7 @@ export function AnimatedBackground() {
           <path
             d="M-100,260 C240,360 560,150 920,290 C1180,390 1340,240 1560,310"
             fill="none"
-            stroke="url(#ribbonTurquoise)"
+            stroke="url(#ribbonGold)"
             strokeWidth="2"
           />
         </g>
@@ -232,12 +233,12 @@ export function AnimatedBackground() {
       {/* Lightweight floating dust particles */}
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
-      {/* Subtle vignette for contrast & enterprise focus */}
+      {/* Deep vignette for high foreground contrast */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 50%, transparent 45%, rgba(8, 11, 32, 0.68) 100%)',
+            'radial-gradient(circle at 50% 48%, transparent 40%, rgba(3, 10, 28, 0.72) 100%)',
         }}
       />
     </div>

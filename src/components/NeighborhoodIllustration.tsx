@@ -45,26 +45,26 @@ function Tower({ col, row, h, solar }: { col: number; row: number; h: number; so
   return (
     <g>
       <polygon points={pts([x, Y], [X, Y], [X, Y, h], [x, Y, h])} fill="url(#wall)" />
-      <polygon points={pts([X, y], [X, Y], [X, Y, h], [X, y, h])} fill="#17154A" />
-      <polygon points={pts([x, y, h], [X, y, h], [X, Y, h], [x, Y, h])} fill="#5A4CC4" stroke="#A99BFF" strokeWidth="0.8" />
+      <polygon points={pts([X, y], [X, Y], [X, Y, h], [X, y, h])} fill="#061433" />
+      <polygon points={pts([x, y, h], [X, y, h], [X, Y, h], [x, Y, h])} fill="#1C618B" stroke="#53F2B8" strokeWidth="0.8" />
       {floors.map((z, f) =>
         [0.18, 0.62, 1.06].map((o, i) => (
           <g key={`${z}-${o}`}>
             <polygon
               points={pts([x + o, Y, z], [x + o + 0.26, Y, z], [x + o + 0.26, Y, z + 0.2], [x + o, Y, z + 0.2])}
-              fill="#FFD98A"
-              opacity={(f * 3 + i + col) % 4 === 0 ? 0.18 : 0.95}
+              fill="#FFE14D"
+              opacity={(f * 3 + i + col) % 4 === 0 ? 0.16 : 0.94}
             />
             <polygon
               points={pts([X, y + o, z], [X, y + o + 0.26, z], [X, y + o + 0.26, z + 0.2], [X, y + o, z + 0.2])}
-              fill="#65E8D0"
-              opacity={(f + i * 2 + row) % 3 === 0 ? 0.15 : 0.6}
+              fill="#53F2B8"
+              opacity={(f + i * 2 + row) % 3 === 0 ? 0.14 : 0.68}
             />
           </g>
         ))
       )}
       {solar && (
-        <g stroke="#0B2B3A">
+        <g stroke="#0B2558">
           <polygon points={pts([x + 0.2, y + 0.2, h], [X - 0.2, y + 0.2, h], [X - 0.2, Y - 0.2, h], [x + 0.2, Y - 0.2, h])} fill="url(#panel)" />
           <path d={line([x + 0.75, y + 0.2], [x + 0.75, Y - 0.2])} transform={`translate(0 ${-h * 26})`} />
           <path d={line([x + 0.2, y + 0.75], [X - 0.2, y + 0.75])} transform={`translate(0 ${-h * 26})`} />
@@ -124,16 +124,16 @@ export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { sv
       depth: at(2) + at(1),
       node: (
         <g key="core" transform={`translate(${coreX} ${coreY})`}>
-          <path d="M-20 0 L-6 -168 L6 -168 L20 0 L0 12 Z" fill="url(#core)" stroke="#B5FFF0" />
-          <path d="M0 12 L0 -168" stroke="#B5FFF0" strokeOpacity="0.7" />
+          <path d="M-20 0 L-6 -168 L6 -168 L20 0 L0 12 Z" fill="url(#core)" stroke="#D0FEFF" />
+          <path d="M0 12 L0 -168" stroke="#D0FEFF" strokeOpacity="0.7" />
           {[-52, -100, -146].map((y, i) => (
-            <ellipse key={y} cy={y} rx={30 - i * 6} ry={11 - i * 2} stroke="#65E8D0" strokeWidth="1.5" className="animate-pulse-node" />
+            <ellipse key={y} cy={y} rx={30 - i * 6} ry={11 - i * 2} stroke="#53F2B8" strokeWidth="1.5" className="animate-pulse-node" />
           ))}
           <circle cy="-176" r="22" fill="url(#halo)" />
-          <circle cy="-176" r="5" fill="#FFFFFF" />
+          <circle cy="-176" r="5" fill="#D0FEFF" />
           {!reduceMotion &&
             [0, 1.5].map((delay) => (
-              <ellipse key={delay} cy="-176" stroke="#65E8D0" opacity="0">
+              <ellipse key={delay} cy="-176" stroke="#53F2B8" opacity="0">
                 <animate attributeName="rx" values="6;90" dur="3s" begin={`${delay}s`} repeatCount="indefinite" />
                 <animate attributeName="ry" values="3;34" dur="3s" begin={`${delay}s`} repeatCount="indefinite" />
                 <animate attributeName="opacity" values="0.8;0" dur="3s" begin={`${delay}s`} repeatCount="indefinite" />
@@ -148,9 +148,9 @@ export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { sv
         <g key="park" style={dim()}>
           {[[-18, 0], [0, -10], [16, 2], [-2, 10]].map(([dx, dy]) => (
             <g key={`${dx}${dy}`} transform={`translate(${px(...PARK) + dx} ${py(...PARK) + dy})`}>
-              <path d="M0 0v-8" stroke="#4A45A0" strokeWidth="2" />
-              <circle cy="-13" r="7" fill="#2F9E8F" />
-              <circle cx="-2" cy="-15" r="3.5" fill="#B5FFF0" opacity="0.8" />
+              <path d="M0 0v-8" stroke="#1C618B" strokeWidth="2" />
+              <circle cy="-13" r="7" fill="#2D90A7" />
+              <circle cx="-2" cy="-15" r="3.5" fill="#53F2B8" opacity="0.85" />
             </g>
           ))}
         </g>
@@ -160,11 +160,11 @@ export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { sv
       depth: at(4) + at(2),
       node: (
         <g key="battery" style={dim('battery')}>
-          <polygon points={pts([9, 5.8], [10.3, 5.8], [10.3, 5.8, 1.9], [9, 5.8, 1.9])} fill="#1F4F66" />
-          <polygon points={pts([10.3, 4.7], [10.3, 5.8], [10.3, 5.8, 1.9], [10.3, 4.7, 1.9])} fill="#12303F" />
-          <polygon points={pts([9, 4.7, 1.9], [10.3, 4.7, 1.9], [10.3, 5.8, 1.9], [9, 5.8, 1.9])} fill="#65E8D0" />
+          <polygon points={pts([9, 5.8], [10.3, 5.8], [10.3, 5.8, 1.9], [9, 5.8, 1.9])} fill="#1C618B" />
+          <polygon points={pts([10.3, 4.7], [10.3, 5.8], [10.3, 5.8, 1.9], [10.3, 4.7, 1.9])} fill="#0B2558" />
+          <polygon points={pts([9, 4.7, 1.9], [10.3, 4.7, 1.9], [10.3, 5.8, 1.9], [9, 5.8, 1.9])} fill="#53F2B8" />
           {[0.3, 0.8, 1.3].map((z) => (
-            <polygon key={z} points={pts([9.2, 5.8, z], [10.1, 5.8, z], [10.1, 5.8, z + 0.32], [9.2, 5.8, z + 0.32])} fill="#65E8D0" className="animate-pulse-node" />
+            <polygon key={z} points={pts([9.2, 5.8, z], [10.1, 5.8, z], [10.1, 5.8, z + 0.32], [9.2, 5.8, z + 0.32])} fill="#53F2B8" className="animate-pulse-node" />
           ))}
         </g>
       ),
@@ -172,10 +172,10 @@ export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { sv
     {
       depth: at(1) + at(3),
       node: (
-        <g key="grid" style={dim('grid')} stroke="#C3B8FF" strokeWidth="2" fill="none">
+        <g key="grid" style={dim('grid')} stroke="#3FBFC0" strokeWidth="2" fill="none">
           <g transform={`translate(${px(3.2, 7.4)} ${py(3.2, 7.4)}) scale(0.62)`}>
             <path d="M-20 0 L0 -100 L20 0 M-13 -34 L13 -34 M-8 -60 L8 -60 M-26 -82 L26 -82 M-13 -34 L8 -60 M13 -34 L-8 -60 M-20 0 L13 -34 M20 0 L-13 -34" />
-            <circle cy="-104" r="4" fill="#C3B8FF" className="animate-pulse-node" />
+            <circle cy="-104" r="4" fill="#D0FEFF" className="animate-pulse-node" />
           </g>
         </g>
       ),
@@ -186,7 +186,7 @@ export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { sv
     <div className="relative mx-auto w-full max-w-[640px] select-none">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-tr from-[#6655D9]/40 via-[#65E8D0]/20 to-[#D8B878]/10 blur-3xl"
+        className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-tr from-[#1C618B]/45 via-[#3FBFC0]/24 to-[#FFE14D]/20 blur-3xl"
       />
 
       <svg
@@ -198,51 +198,55 @@ export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { sv
       >
         <defs>
           <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#3B2F8F" stopOpacity="0.85" />
-            <stop offset="1" stopColor="#10324A" stopOpacity="0.9" />
+            <stop offset="0" stopColor="#0E3469" stopOpacity="0.95" />
+            <stop offset="1" stopColor="#061638" stopOpacity="0.98" />
           </linearGradient>
           <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#7A68E8" />
-            <stop offset="1" stopColor="#453A9E" />
+            <stop offset="0" stopColor="#2D90A7" />
+            <stop offset="1" stopColor="#123E6E" />
           </linearGradient>
           <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#B5FFF0" />
-            <stop offset="1" stopColor="#2FB8C4" />
+            <stop offset="0" stopColor="#D0FEFF" />
+            <stop offset="55%" stopColor="#53F2B8" />
+            <stop offset="100%" stopColor="#3FBFC0" />
           </linearGradient>
           <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#4438A8" />
-            <stop offset="1" stopColor="#201C62" />
+            <stop offset="0" stopColor="#1C618B" />
+            <stop offset="100%" stopColor="#0B2558" />
           </linearGradient>
           <linearGradient id="core" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#B5FFF0" />
-            <stop offset="1" stopColor="#6655D9" stopOpacity="0.85" />
+            <stop offset="0" stopColor="#D0FEFF" />
+            <stop offset="50%" stopColor="#53F2B8" />
+            <stop offset="100%" stopColor="#1C618B" stopOpacity="0.9" />
           </linearGradient>
           <radialGradient id="halo">
-            <stop offset="0" stopColor="#B5FFF0" />
-            <stop offset="1" stopColor="#65E8D0" stopOpacity="0" />
+            <stop offset="0" stopColor="#D0FEFF" />
+            <stop offset="0.45" stopColor="#53F2B8" stopOpacity="0.65" />
+            <stop offset="1" stopColor="#3FBFC0" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="sun">
-            <stop offset="0" stopColor="#FFE4A8" stopOpacity="0.9" />
-            <stop offset="1" stopColor="#D8B878" stopOpacity="0" />
+            <stop offset="0" stopColor="#FFF7C2" stopOpacity="0.98" />
+            <stop offset="0.45" stopColor="#FFE14D" stopOpacity="0.6" />
+            <stop offset="1" stopColor="#FFE14D" stopOpacity="0" />
           </radialGradient>
         </defs>
 
         {/* Platform slab, grid and streets */}
-        <polygon points={pts([0, D], [W, D], [W, D, -0.55], [0, D, -0.55])} fill="#151245" />
-        <polygon points={pts([W, 0], [W, D], [W, D, -0.55], [W, 0, -0.55])} fill="#0C0B2B" />
-        <polygon points={pts([0, 0], [W, 0], [W, D], [0, D])} fill="url(#ground)" stroke="#65E8D0" strokeWidth="1.5" />
-        <g stroke="#090B24" strokeWidth="7" strokeOpacity="0.8">
+        <polygon points={pts([0, D], [W, D], [W, D, -0.55], [0, D, -0.55])} fill="#081C44" />
+        <polygon points={pts([W, 0], [W, D], [W, D, -0.55], [W, 0, -0.55])} fill="#040D24" />
+        <polygon points={pts([0, 0], [W, 0], [W, D], [0, D])} fill="url(#ground)" stroke="#53F2B8" strokeWidth="1.5" />
+        <g stroke="#030A1C" strokeWidth="7" strokeOpacity="0.9">
           {STREETS_X.map((x) => <path key={x} d={line([x, 0], [x, D])} />)}
           {STREETS_Y.map((y) => <path key={y} d={line([0, y], [W, y])} />)}
         </g>
 
-        <g style={dim('battery', 'houses')}>{flow(BATTERY_FLOW, '#65E8D0')}</g>
-        <g style={dim('grid', 'houses')}>{flow(GRID_FLOW, '#A99BFF')}</g>
+        <g style={dim('battery', 'houses')}>{flow(BATTERY_FLOW, '#53F2B8')}</g>
+        <g style={dim('grid', 'houses')}>{flow(GRID_FLOW, '#3FBFC0')}</g>
 
-        {/* Sun */}
+        {/* Sun / Neon Gold Solar Source */}
         <g style={dim('solar')}>
-          <circle cx="-170" cy="-52" r="46" fill="url(#sun)" />
-          <circle cx="-170" cy="-52" r="17" fill="#FFD98A" />
+          <circle cx="-170" cy="-52" r="48" fill="url(#sun)" />
+          <circle cx="-170" cy="-52" r="17" fill="#FFE14D" />
         </g>
 
         {objects.map((o) => o.node)}
@@ -260,17 +264,18 @@ export function NeighborhoodIllustration({ svgClassName = 'max-h-[44vh]' }: { sv
             onMouseLeave={() => setPreview(null)}
             onFocus={() => setPreview(id)}
             onBlur={() => setPreview(null)}
-            className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#65E8D0] ${active === id
-                ? 'border-[#65E8D0]/70 bg-[#65E8D0]/15 text-[#65E8D0]'
-                : 'border-white/10 bg-[#171638]/60 text-[#F5F5FA]/75'
-              }`}
+            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53F2B8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#040D24] ${
+              active === id
+                ? 'border-[#53F2B8]/75 bg-[#53F2B8]/15 text-[#53F2B8] shadow-[0_0_20px_rgba(83,242,184,0.22)]'
+                : 'border-white/12 bg-[#0B2558]/75 text-[#F2FEFF]/75 hover:border-[#3FBFC0]/50 hover:bg-[#1C618B]/55 hover:text-[#F2FEFF]'
+            }`}
           >
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />
             {label}
           </button>
         ))}
       </div>
-      <p aria-live="polite" className="mt-2 text-center text-xs text-[#F5F5FA]/60">
+      <p aria-live="polite" className="mt-2 text-center text-xs text-[#D0FEFF]/70">
         {activeText}
       </p>
     </div>

@@ -94,7 +94,7 @@ export function Login() {
           New to AetherGrid Twin?{' '}
           <Link
             to="/register"
-            className="font-semibold text-[#7AA2F7] transition-colors hover:text-[#D8B878]"
+            className="font-semibold text-[#53F2B8] transition-colors hover:text-[#FFE14D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE14D]"
           >
             Create an account
           </Link>
@@ -109,9 +109,9 @@ export function Login() {
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              className="flex items-start gap-2.5 rounded-xl border border-rose-400/35 bg-rose-500/10 px-3.5 py-3 text-xs text-rose-200"
+              className="flex items-start gap-2.5 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-3 text-xs text-rose-100"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
               <span>{formError}</span>
             </motion.div>
           )}
@@ -161,7 +161,7 @@ export function Login() {
           rightSlot={
             <Link
               to="/forgot-password"
-              className="text-xs font-medium text-[#7AA2F7]/90 transition-colors hover:text-[#7AA2F7]"
+              className="text-xs font-medium text-[#3FBFC0] transition-colors hover:text-[#FFE14D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE14D]"
             >
               Forgot password?
             </Link>
@@ -180,10 +180,13 @@ export function Login() {
                 onChange={(e) => setRememberMe(e.target.checked)}
                 className="peer sr-only"
               />
-              <span className="h-4.5 w-4.5 rounded-md border border-white/20 bg-[#080B20]/90 transition-all peer-checked:border-[#7AA2F7] peer-checked:bg-[#6655D9] peer-focus-visible:ring-2 peer-focus-visible:ring-[#7AA2F7]" />
-              <Check className="pointer-events-none absolute h-3 w-3 scale-0 text-[#F5F5FA] transition-transform duration-150 peer-checked:scale-100" />
+              <span className="h-4.5 w-4.5 rounded-md border border-white/25 bg-[#040D24]/90 transition-all peer-checked:border-[#53F2B8] peer-checked:bg-[#1C618B] peer-focus-visible:ring-2 peer-focus-visible:ring-[#53F2B8]" />
+              <Check
+                aria-hidden="true"
+                className="pointer-events-none absolute h-3 w-3 scale-0 text-[#F2FEFF] transition-transform duration-150 peer-checked:scale-100"
+              />
             </span>
-            <span className="text-xs text-[#F5F5FA]/75 transition-colors group-hover:text-[#F5F5FA]">
+            <span className="text-xs text-[#D0FEFF]/80 transition-colors group-hover:text-[#D0FEFF]">
               Remember me for 7 days
             </span>
           </label>
@@ -192,9 +195,9 @@ export function Login() {
             type="button"
             onClick={handleFillDemo}
             data-cursor="interactive"
-            className="inline-flex items-center gap-1 rounded-lg border border-[#D8B878]/30 bg-[#D8B878]/10 px-2.5 py-1 text-[11px] font-medium text-[#D8B878] transition-colors hover:bg-[#D8B878]/20"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#FFE14D]/40 bg-[#FFE14D]/12 px-2.5 py-1 text-[11px] font-medium text-[#FFE14D] transition-colors hover:bg-[#FFE14D]/22 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE14D]"
           >
-            <Sparkles className="h-3 w-3" />
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
             Demo credentials
           </button>
         </div>
@@ -206,7 +209,7 @@ export function Login() {
             loadingText="Authenticating..."
           >
             <span>Sign in</span>
-            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
           </MagneticButton>
         </div>
       </form>

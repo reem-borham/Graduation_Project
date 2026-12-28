@@ -5,12 +5,12 @@ type Point = [number, number, number]; // x, height, z
 
 // One scene per page section: camera angle, camera height, distance, accent colour (RGB).
 const SCENES = [
-  { yaw: 0.6, h: 11, dist: 30, rgb: [101, 232, 208] }, // Start: night city
-  { yaw: 1.2, h: 7, dist: 20, rgb: [216, 184, 120] }, // Foresee: forecast curve
-  { yaw: 2.0, h: 17, dist: 18, rgb: [101, 232, 208] }, // Balance: energy routing
-  { yaw: 2.8, h: 12, dist: 22, rgb: [169, 155, 255] }, // Ask: network graph
-  { yaw: 3.6, h: 8, dist: 19, rgb: [255, 122, 110] }, // Imagine: heatwave
-  { yaw: 4.4, h: 14, dist: 30, rgb: [255, 217, 138] }, // Join: dawn
+  { yaw: 0.6, h: 11, dist: 30, rgb: [63, 191, 192] },  // Start: Blue Lemonade #3FBFC0
+  { yaw: 1.2, h: 7, dist: 20, rgb: [255, 225, 77] },   // Foresee: Neon Gold #FFE14D
+  { yaw: 2.0, h: 17, dist: 18, rgb: [83, 242, 184] },  // Balance: Aventurine #53F2B8
+  { yaw: 2.8, h: 12, dist: 22, rgb: [45, 144, 167] },  // Ask: Larkspur #2D90A7
+  { yaw: 3.6, h: 8, dist: 19, rgb: [255, 225, 77] },   // Imagine: Neon Gold #FFE14D
+  { yaw: 4.4, h: 14, dist: 30, rgb: [208, 254, 255] }, // Join: Spearmint Water #D0FEFF
 ];
 
 const BUILDINGS = Array.from({ length: 49 }, (_, i) => ({
@@ -25,7 +25,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export function CityEnergyBackground({ progress = 0.25 }: { progress?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const target = useRef(progress);
-  const redraw = useRef<() => void>(() => { });
+  const redraw = useRef<() => void>(() => {});
   const still = useReducedMotion();
 
   useEffect(() => {
@@ -99,30 +99,57 @@ export function CityEnergyBackground({ progress = 0.25 }: { progress?: number })
         ctx.fill();
       };
 
-      const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, '#080B20');
-      sky.addColorStop(0.55, tint(0.2));
-      sky.addColorStop(1, '#080B20');
-      ctx.fillStyle = '#080B20';
+      // Deep abyssal Rurikon gradient sky so glowing pulses & city geometry pop
+      const baseGrad = ctx.createLinearGradient(0, 0, W, H);
+      baseGrad.addColorStop(0, '#030A1C');
+      baseGrad.addColorStop(0.42, '#061534');
+      baseGrad.addColorStop(0.78, '#0B2558');
+      baseGrad.addColorStop(1, '#123A6C');
+      ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = sky;
+
+      const horizonGlow = ctx.createRadialGradient(
+        W * 0.5,
+        H * 0.48,
+        20,
+        W * 0.5,
+        H * 0.48,
+        Math.max(W, H) * 0.62
+      );
+      horizonGlow.addColorStop(0, tint(0.18));
+      horizonGlow.addColorStop(0.55, 'rgba(28, 97, 139, 0.1)');
+      horizonGlow.addColorStop(1, 'rgba(3, 10, 28, 0.68)');
+      ctx.fillStyle = horizonGlow;
+      ctx.fillRect(0, 0, W, H);
+
+      const goldAura = ctx.createRadialGradient(
+        W * 0.16,
+        H * 0.84,
+        10,
+        W * 0.16,
+        H * 0.84,
+        Math.max(W, H) * 0.42
+      );
+      goldAura.addColorStop(0, 'rgba(255, 225, 77, 0.09)');
+      goldAura.addColorStop(1, 'rgba(255, 225, 77, 0)');
+      ctx.fillStyle = goldAura;
       ctx.fillRect(0, 0, W, H);
 
       // Ground grid with power pulses running along the streets
       for (let n = -4; n <= 3; n++) {
         const g = n * 2.2 + 1.1;
-        line([[g, 0, -9], [g, 0, 9]], tint(0.18));
-        line([[-9, 0, g], [9, 0, g]], tint(0.18));
+        line([[g, 0, -9], [g, 0, 9]], tint(0.22));
+        line([[-9, 0, g], [9, 0, g]], tint(0.22));
         const run = ((t * (0.12 + layer(2) * 0.2) + n * 0.17 + 2) % 1) * 18 - 9;
-        dot([g, 0, run], 2.5, tint(0.9));
-        dot([run, 0, g], 2.5, tint(0.9));
+        dot([g, 0, run], 2.5, n % 3 === 0 ? 'rgba(255, 225, 77, 0.92)' : tint(0.92));
+        dot([run, 0, g], 2.5, tint(0.92));
       }
 
       // Buildings, far to near
       const camX = -dist * s;
       const camZ = -dist * c;
       // Faint behind the hero illustration, clearer once you scroll
-      ctx.globalAlpha = mix(0.22, 0.7, Math.min(1, pos));
+      ctx.globalAlpha = mix(0.24, 0.72, Math.min(1, pos));
       [...BUILDINGS]
         .sort((m, n) => n.x * s + n.z * c - (m.x * s + m.z * c))
         .forEach(({ x, z, h: tall }) => {
@@ -130,9 +157,9 @@ export function CityEnergyBackground({ progress = 0.25 }: { progress?: number })
           const fx = camX > x ? x1 : x0;
           const fz = camZ > z ? z1 : z0;
           const heat = layer(4) * (0.5 + 0.5 * Math.sin(t * 2 + x + z));
-          face([[fx, 0, z0], [fx, 0, z1], [fx, tall, z1], [fx, tall, z0]], '#17154A', tint(0.35));
-          face([[x0, 0, fz], [x1, 0, fz], [x1, tall, fz], [x0, tall, fz]], '#24206A', tint(0.35));
-          face([[x0, tall, z0], [x1, tall, z0], [x1, tall, z1], [x0, tall, z1]], '#342D86', tint(0.7));
+          face([[fx, 0, z0], [fx, 0, z1], [fx, tall, z1], [fx, tall, z0]], '#07183B', tint(0.38));
+          face([[x0, 0, fz], [x1, 0, fz], [x1, tall, fz], [x0, tall, fz]], '#0E336B', tint(0.45));
+          face([[x0, tall, z0], [x1, tall, z0], [x1, tall, z1], [x0, tall, z1]], '#1C618B', tint(0.8));
           if (heat > 0) face([[x0, tall, z0], [x1, tall, z0], [x1, tall, z1], [x0, tall, z1]], tint(heat), tint(heat));
         });
       ctx.globalAlpha = 1;
@@ -149,7 +176,7 @@ export function CityEnergyBackground({ progress = 0.25 }: { progress?: number })
         ctx.setLineDash([7, 7]);
         line(curve.slice(23), tint(1), 3);
         ctx.setLineDash([]);
-        dot(curve[23], 6, '#fff');
+        dot(curve[23], 6, '#FFE14D');
         ctx.globalAlpha = 1;
       }
 
@@ -162,16 +189,22 @@ export function CityEnergyBackground({ progress = 0.25 }: { progress?: number })
           const roof: Point = [bd.x, bd.h, bd.z];
           line([hub, roof], tint(0.45));
           const run = (t * 0.4 + n * 0.13) % 1;
-          dot([mix(0, bd.x, run), mix(8, bd.h, run), mix(0, bd.z, run)], 3, tint(1));
+          dot(
+            [mix(0, bd.x, run), mix(8, bd.h, run), mix(0, bd.z, run)],
+            3,
+            n % 2 === 0 ? '#FFE14D' : tint(1)
+          );
           dot(roof, 4, tint(1));
         });
-        dot(hub, 9, '#fff');
+        dot(hub, 9, '#FFE14D');
         ctx.globalAlpha = 1;
       }
     };
 
     const loop = (ms: number) => {
-      draw(ms);
+      if (!document.hidden) {
+        draw(ms);
+      }
       frame = requestAnimationFrame(loop);
     };
     const resize = () => {

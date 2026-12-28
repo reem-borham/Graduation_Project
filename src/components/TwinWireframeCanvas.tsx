@@ -271,7 +271,7 @@ export function TwinWireframeCanvas({
       fov: number,
       centerX: number,
       centerY: number,
-      twinColor = '101, 232, 208'
+      twinColor = '63, 191, 192'
     ) => {
       if (twinAlpha <= 0.01 && realAlpha <= 0.01) return;
 
@@ -332,7 +332,7 @@ export function TwinWireframeCanvas({
           ctx.moveTo(p[0], p[1]);
           ctx.lineTo(p[2], p[3]);
         }
-        ctx.strokeStyle = `rgba(245, 245, 250, ${realAlpha.toFixed(3)})`;
+        ctx.strokeStyle = `rgba(208, 254, 255, ${realAlpha.toFixed(3)})`;
         ctx.lineWidth = 1.35;
         ctx.stroke();
 
@@ -346,7 +346,7 @@ export function TwinWireframeCanvas({
             ctx.moveTo(p[0], p[1]);
             ctx.lineTo(p[2], p[3]);
           }
-          ctx.strokeStyle = `rgba(216, 184, 120, ${(realAlpha * 0.95).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(255, 225, 77, ${(realAlpha * 0.95).toFixed(3)})`;
           ctx.lineWidth = 2;
           ctx.stroke();
         }
@@ -413,8 +413,8 @@ export function TwinWireframeCanvas({
           const py = centerY - ry * scale;
           ctx.fillStyle =
             size > 1.5
-              ? 'rgba(101, 232, 208, 0.34)'
-              : 'rgba(102, 85, 217, 0.28)';
+              ? 'rgba(83, 242, 184, 0.36)'
+              : 'rgba(63, 191, 192, 0.3)';
           ctx.fillRect(px, py, size, size);
         }
 
@@ -478,7 +478,7 @@ export function TwinWireframeCanvas({
           fov,
           centerX,
           centerY,
-          '102, 85, 217'
+          '45, 144, 167'
         );
       }
 

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { AuthProvider } from './hooks/useAuth';
@@ -8,6 +9,8 @@ import { ForgotPassword } from './pages/ForgotPassword';
 import { ResetPassword } from './pages/ResetPassword';
 import { TwinShowcase } from './pages/TwinShowcase';
 import { WorkspaceGate } from './pages/WorkspaceGate';
+
+const EnergyOperator = lazy(() => import('./pages/energy_operator'));
 
 function AnimatedRoutes() {
   const location = useLocation();
@@ -22,6 +25,21 @@ function AnimatedRoutes() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
         </Route>
+
+        <Route
+          path="/energy-operator"
+          element={
+            <Suspense
+              fallback={
+                <div className="bg-ocean-gradient flex min-h-screen items-center justify-center text-sm text-[#D0FEFF]">
+                  Loading Area 1 Digital Twin...
+                </div>
+              }
+            >
+              <EnergyOperator />
+            </Suspense>
+          }
+        />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/workspace" element={<WorkspaceGate />} />

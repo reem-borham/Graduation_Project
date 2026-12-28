@@ -30,11 +30,11 @@ const PASSWORD_RULES = [
 ];
 
 const STRENGTH_BAR_COLORS = [
-  'bg-white/15',
+  'bg-[#3FBFC0]/20',
   'bg-rose-400',
-  'bg-[#D8B878]',
-  'bg-[#6655D9]',
-  'bg-[#7AA2F7]',
+  'bg-[#FFE14D]',
+  'bg-[#3FBFC0]',
+  'bg-[#53F2B8]',
 ];
 
 export function Register() {
@@ -62,7 +62,6 @@ export function Register() {
 
   const handleBlur = (field: keyof FieldErrors) => {
     const values = { fullName, email, password, confirmPassword };
-    // Don't flag a field the user only clicked into and left empty.
     if (!values[field] && !touched[field]) return;
 
     setTouched((prev) => ({ ...prev, [field]: true }));
@@ -141,7 +140,7 @@ export function Register() {
           Already have an account?{' '}
           <Link
             to="/login"
-            className="font-semibold text-[#7AA2F7] transition-colors hover:text-[#D8B878]"
+            className="font-semibold text-[#53F2B8] transition-colors hover:text-[#FFE14D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE14D]"
           >
             Sign in
           </Link>
@@ -156,9 +155,9 @@ export function Register() {
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              className="flex items-start gap-2.5 rounded-xl border border-rose-400/35 bg-rose-500/10 px-3.5 py-3 text-xs text-rose-200"
+              className="flex items-start gap-2.5 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-3 text-xs text-rose-100"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
               <span>{formError}</span>
             </motion.div>
           )}
@@ -239,14 +238,15 @@ export function Register() {
                 {[1, 2, 3, 4].map((level) => (
                   <div
                     key={level}
-                    className={`h-1 rounded-full transition-colors duration-300 ${strength.score >= level
+                    className={`h-1 rounded-full transition-colors duration-300 ${
+                      strength.score >= level
                         ? STRENGTH_BAR_COLORS[strength.score]
-                        : 'bg-white/10'
-                      }`}
+                        : 'bg-[#3FBFC0]/15'
+                    }`}
                   />
                 ))}
               </div>
-              <span className="text-[11px] font-medium text-[#7AA2F7]">
+              <span className="text-[11px] font-medium text-[#53F2B8]">
                 {strength.label}
               </span>
             </div>
@@ -262,8 +262,9 @@ export function Register() {
               return (
                 <li
                   key={label}
-                  className={`flex items-center gap-1.5 transition-colors ${met ? 'text-[#7AA2F7]' : 'text-[#F5F5FA]/55'
-                    }`}
+                  className={`flex items-center gap-1.5 transition-colors ${
+                    met ? 'text-[#53F2B8]' : 'text-[#D0FEFF]/60'
+                  }`}
                 >
                   <Icon className="h-3 w-3" aria-hidden="true" />
                   {label}
@@ -298,7 +299,7 @@ export function Register() {
           />
 
           {passwordsMatch && (
-            <p role="status" className="flex items-center gap-1.5 px-0.5 text-[11px] text-[#7AA2F7]">
+            <p role="status" className="flex items-center gap-1.5 px-0.5 text-[11px] text-[#53F2B8]">
               <Check className="h-3 w-3" aria-hidden="true" />
               Passwords match
             </p>
@@ -312,7 +313,7 @@ export function Register() {
             loadingText="Creating account..."
           >
             <span>Create account</span>
-            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
           </MagneticButton>
         </div>
       </form>
